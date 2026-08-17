@@ -1,0 +1,63 @@
+Mini Project Assignment
+Topic: Article Publishing & Text Analytics System
+Goal: Learn how to develop a Web Application with Public and CMS sections using Django (MVC/MVT pattern), PostgreSQL with Django ORM, Docker/Linux commands, and standard Git workflow.
+1. Learning Objectives
+Architecture & Project Structure: Understand Django's MVC/MVT architecture and organize code structure to separate Public features and CMS logic clearly.
+Database & Data Modeling: Learn how to use Django ORM for schema management, adding/modifying model fields, and best practices for database design on PostgreSQL.
+Infrastructure & Environment: Use Docker, Docker Compose, and basic Linux commands to set up and manage project containers.
+Git Workflow: Practice systematic Git collaboration (Branching strategy, standard commit messages, and Pull Requests).
+Frontend & UI/UX: Design clean and responsive Public pages, and use a JS Chart library for data visualization.
+2. System Requirements
+2.1 Technical Stack
+Backend: Python (Django Framework)
+Database: PostgreSQL
+Container: Docker & Docker Compose (Services: web for Django, db for PostgreSQL)
+Frontend: HTML5, CSS3 (Bootstrap or Tailwind CSS recommended) + JavaScript
+Data Visualization: Chart.js or ApexCharts
+Version Control: Git (GitHub / GitLab / Bitbucket)
+2.2 Feature Requirements
+A. Content Management System (CMS / Admin Section)
+User Authentication & Authorization:
+User registration and Login / Logout system.
+User role management (e.g., Writer / Admin).
+Article Management (CRUD):
+Logged-in users can Create, Read, Update, and Delete their own text articles.
+Article status option (Draft / Published) to control public visibility.
+B. Public Section
+Public News Feed & Detail Page:
+Display published articles created from the CMS.
+Responsive UI design (readable on both Desktop and Mobile devices).
+Full Article Detail Page.
+Text Analytics & Chart (Home Page):
+Provide a text input form (Textarea) on the Home Page.
+Allow users to paste sample text (e.g., Lorem Ipsum) to calculate the frequency of specific letters: r, i, m, e, s.
+Display analytics results as a visual Chart (e.g., Bar Chart or Doughnut Chart).
+C. Testing Data Requirement
+Lorem Ipsum Testing Data:“Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam quis mi ac ipsum dignissim viverra eget in libero. Suspendisse venenatis suscipit velit, a iaculis orci efficitur non. Donec non tristique enim, ac efficitur ante. Donec quam ipsum, pharetra sed varius nec, eleifend sit amet tortor. Nunc cursus imperdiet malesuada. Aliquam finibus consequat gravida. Quisque semper placerat erat, id finibus sem accumsan a. Donec in vehicula ipsum. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Maecenas bibendum nulla fermentum mauris ultricies, ac porttitor risus molestie. Cras non dolor et nunc vestibulum laoreet sed sollicitudin tortor. Pellentesque accumsan imperdiet nunc quis facilisis. Fusce accumsan nec dui sed vestibulum. Aenean fringilla quis mauris a faucibus. Aenean ac est sapien.”
+3. Milestones & Project Roadmap
+Phase 1: Environment Setup & Git Workflow
+Git Setup: Create a repository on a Git server and define a branching strategy (e.g., main, develop, feature/*).
+Docker Setup:
+Create a Dockerfile for the Python/Django application.
+Create a compose.yml to connect web (Django) and db (PostgreSQL) services.
+Use Environment Variables (.env) for configs like Secret Keys and Database Credentials.
+Linux Commands Practice: Practice Linux and Docker commands, such as:
+docker compose exec web python manage.py migrate
+docker compose exec db psql -U <user> -d <dbname>
+View logs with docker compose logs -f
+Phase 2: Project Structure & Data Modeling (MVC Alignment)
+Code Structure Separation (Public vs CMS):
+Organize Django apps and directories to clearly separate Public pages and CMS logic (e.g., using apps/public, apps/cms, apps/analytics or separate Views/Templates folders).
+Data Modeling via Django ORM:
+Define model fields for articles (e.g., title, content, status, created_at, updated_at, author).
+Practice Django Migrations (makemigrations / migrate) to apply database changes.
+Learn proper Data Types and Field Options (null, blank, default, indexes).
+Phase 3: Core Features & Testing Data Implementation
+Develop Authentication (Login/Register) in the CMS section.
+Develop Article CRUD in the CMS section, and fetch published articles to display on the Public News Feed.
+Implement the Home Page logic to process sample Lorem Ipsum text and count letter frequencies (r, i, m, e, s).
+Commit work regularly with clear commit messages (e.g., feat: add article CRUD views, feat: add text analytics chart).
+Phase 4: Public UI & Analytics Chart
+Style the Public UI (News Feed, Article Detail, Home Page) using a CSS framework.
+Write Controller/View logic to calculate frequency counts for r, i, m, e, s.
+Pass JSON data to the Frontend to render charts using Chart.js or ApexCharts.
