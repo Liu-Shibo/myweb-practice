@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+staticfiles/
+media/
+
+# Environment (keep .env.example!)
+.env
+
+# Backups
+backups/
+*.sql
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
