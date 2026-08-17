@@ -21,11 +21,11 @@ services:
     command: >
       sh -c "python manage.py migrate &&
              python manage.py collectstatic --noinput &&
-             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+             gunicorn config.wsgi:application --bind 0.0.0.0:80 --workers 2"
     env_file:
       - .env
     ports:
-      - "8000:8000"
+      - "5000:80"
     depends_on:
       db:
         condition: service_healthy   # wait until PostgreSQL is ready
