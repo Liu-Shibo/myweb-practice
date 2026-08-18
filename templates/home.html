@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}文本分析{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">文本分析</h1>
+        <p class="text-muted mb-4">粘贴一段文本,统计字母 <strong>r、i、m、e、s</strong> 的出现次数。</p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="id_text">文本内容</label>
+            <textarea class="form-control" id="id_text" name="text" rows="10" placeholder="在此粘贴文本,例如 Lorem Ipsum...">{{ submitted_text }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">统计字母频率</button>
+        </form>
+      </div>
+    </div>
+
+    {% if result %}
+    <div class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">统计结果</h2>
+        <div class="chart-wrap" style="max-width: 560px;">
+          <canvas id="letterChart"></canvas>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          {% for letter, count in result.items %}
+          <span class="badge rounded-pill text-bg-primary fs-6">{{ letter }}:{{ count }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {{ result|json_script:"letter-data" }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+  const el = document.getElementById("letter-data");
+  if (el) {
+    const data = JSON.parse(el.textContent);
+    new Chart(document.getElementById("letterChart"), {
+      type: "bar",
+      data: {
+        labels: Object.keys(data),
+        datasets: [{
+          label: "出现次数",
+          data: Object.values(data),
+          backgroundColor: "#0d6efd",
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}
