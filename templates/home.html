@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}文本分析{% endblock %}
+{% block title %}Text Analytics{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-8">
     <div class="card shadow-sm">
       <div class="card-body p-4">
-        <h1 class="h4 mb-3">文本分析</h1>
-        <p class="text-muted mb-4">粘贴一段文本,统计字母 <strong>r、i、m、e、s</strong> 的出现次数。</p>
+        <h1 class="h4 mb-3">Text Analytics</h1>
+        <p class="text-muted mb-4">Paste some text to count the occurrences of the letters <strong>r, i, m, e, s</strong>.</p>
         <form method="post">
           {% csrf_token %}
           <div class="mb-3">
-            <label class="form-label" for="id_text">文本内容</label>
-            <textarea class="form-control" id="id_text" name="text" rows="10" placeholder="在此粘贴文本,例如 Lorem Ipsum...">{{ submitted_text }}</textarea>
+            <label class="form-label" for="id_text">Text</label>
+            <textarea class="form-control" id="id_text" name="text" rows="10" placeholder="Paste text here, e.g. Lorem Ipsum...">{{ submitted_text }}</textarea>
           </div>
-          <button type="submit" class="btn btn-primary">统计字母频率</button>
+          <button type="submit" class="btn btn-primary">Count Letter Frequencies</button>
         </form>
       </div>
     </div>
@@ -24,7 +24,7 @@
     {% if result %}
     <div class="card shadow-sm mt-4">
       <div class="card-body p-4">
-        <h2 class="h5 mb-3">统计结果</h2>
+        <h2 class="h5 mb-3">Results</h2>
         <div class="chart-wrap" style="max-width: 560px;">
           <canvas id="letterChart"></canvas>
         </div>
@@ -53,7 +53,7 @@
       data: {
         labels: Object.keys(data),
         datasets: [{
-          label: "出现次数",
+          label: "Occurrences",
           data: Object.values(data),
           backgroundColor: "#0d6efd",
         }],

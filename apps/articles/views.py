@@ -36,11 +36,11 @@ def article_create(request):
             article = form.save(commit=False)
             article.author = request.user
             article.save()
-            messages.success(request, f"文章《{article.title}》已保存。")
+            messages.success(request, f'Article "{article.title}" has been created.')
             return redirect("cms:article_list")
     else:
         form = ArticleForm()
-    return render(request, "cms/form.html", {"form": form, "action": "新建"})
+    return render(request, "cms/form.html", {"form": form, "action": "Create"})
 
 
 @login_required
@@ -53,11 +53,11 @@ def article_update(request, pk):
         form = ArticleForm(request.POST, instance=article)
         if form.is_valid():
             form.save()
-            messages.success(request, f"文章《{article.title}》已更新。")
+            messages.success(request, f'Article "{article.title}" has been updated.')
             return redirect("cms:article_list")
     else:
         form = ArticleForm(instance=article)
-    return render(request, "cms/form.html", {"form": form, "action": "编辑"})
+    return render(request, "cms/form.html", {"form": form, "action": "Edit"})
 
 
 @login_required
@@ -68,6 +68,6 @@ def article_delete(request, pk):
     if request.method == "POST":
         title = article.title
         article.delete()
-        messages.success(request, f"文章《{title}》已删除。")
+        messages.success(request, f'Article "{title}" has been deleted.')
         return redirect("cms:article_list")
     return render(request, "cms/delete_confirm.html", {"article": article})

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}最新文章{% endblock %}
+{% block title %}Latest Articles{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-4">最新文章</h1>
+<h1 class="h3 mb-4">Latest Articles</h1>
 
 {% if articles %}
   {% for article in articles %}
@@ -14,11 +14,11 @@
       </h2>
       <p class="text-muted small mb-2">{{ article.author.username }} · {{ article.created_at|date:"Y-m-d H:i" }}</p>
       <p class="card-text mb-2">{{ article.content|truncatechars:120 }}</p>
-      <a class="small" href="{% url 'public:article_detail' article.pk %}">阅读全文 →</a>
+      <a class="small" href="{% url 'public:article_detail' article.pk %}">Read more →</a>
     </div>
   </article>
   {% endfor %}
 {% else %}
-<p class="text-muted">暂无已发布的文章。</p>
+<p class="text-muted">No published articles yet.</p>
 {% endif %}
 {% endblock %}
