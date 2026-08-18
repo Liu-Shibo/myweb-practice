@@ -1,0 +1,19 @@
+/* 项目级样式:公共区排版与移动端细节(在 bootstrap.min.css 之后加载) */
+
+/* 文章详情正文:保留换行、加大行高、长单词不撑破移动端布局 */
+.article-content {
+  white-space: pre-line;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+/* 新闻流标题:默认随正文色,悬停变链接色 */
+.card-title-link {
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+.card-title-link:hover {
+  color: var(--bs-link-color);
+  text-decoration: underline;
+}

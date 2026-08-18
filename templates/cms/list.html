@@ -32,8 +32,8 @@
           {% endif %}
         </td>
         <td>{{ article.author.username }}</td>
-        <td>{{ article.created_at|date:"Y-m-d H:i" }}</td>
-        <td class="text-end">
+        <td class="text-nowrap">{{ article.created_at|date:"Y-m-d H:i" }}</td>
+        <td class="text-end text-nowrap">
           <a class="btn btn-sm btn-outline-primary" href="{% url 'cms:article_update' article.pk %}">编辑</a>
           <a class="btn btn-sm btn-outline-danger" href="{% url 'cms:article_delete' article.pk %}">删除</a>
         </td>
