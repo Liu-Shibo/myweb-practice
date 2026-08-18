@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}我的文章{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{% if is_admin %}全部文章{% else %}我的文章{% endif %}</h1>
+  <a class="btn btn-primary" href="{% url 'cms:article_create' %}">+ 新建文章</a>
+</div>
+
+{% if articles %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white shadow-sm">
+    <thead>
+      <tr>
+        <th>标题</th>
+        <th>状态</th>
+        <th>作者</th>
+        <th>创建时间</th>
+        <th class="text-end">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for article in articles %}
+      <tr>
+        <td><a href="{% url 'cms:article_update' article.pk %}">{{ article.title }}</a></td>
+        <td>
+          {% if article.status == 'published' %}
+            <span class="badge bg-success">已发布</span>
+          {% else %}
+            <span class="badge bg-secondary">草稿</span>
+          {% endif %}
+        </td>
+        <td>{{ article.author.username }}</td>
+        <td class="text-nowrap">{{ article.created_at|date:"Y-m-d H:i" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'cms:article_update' article.pk %}">编辑</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'cms:article_delete' article.pk %}">删除</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">还没有文章,点右上角「新建文章」开始写作。</p>
+{% endif %}
+{% endblock %}
