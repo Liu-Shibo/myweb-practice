@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<article>
+  <h1 class="h2 mb-2">{{ article.title }}</h1>
+  <p class="text-muted small mb-4">
+    {{ article.author.username }} · published on {{ article.created_at|date:"Y-m-d H:i" }}
+    {% if article.updated_at != article.created_at %} · updated on {{ article.updated_at|date:"Y-m-d H:i" }}{% endif %}
+  </p>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <p class="article-content mb-0">{{ article.content }}</p>
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary mt-4" href="{% url 'public:article_list' %}">← Back to list</a>
+</article>
+{% endblock %}
