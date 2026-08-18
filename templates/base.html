@@ -1,10 +1,10 @@
 {% load static %}
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}文章发布与文本分析系统{% endblock %}</title>
+  <title>{% block title %}Article Publishing & Text Analytics System{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
@@ -13,27 +13,27 @@
     <div class="container">
       <a class="navbar-brand" href="{% url 'analytics:home' %}">MyWeb</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-              aria-controls="mainNav" aria-expanded="false" aria-label="切换导航">
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="mainNav">
         <div class="navbar-nav me-auto">
-          <a class="nav-link" href="{% url 'analytics:home' %}">首页</a>
-          <a class="nav-link" href="{% url 'public:article_list' %}">文章</a>
+          <a class="nav-link" href="{% url 'analytics:home' %}">Home</a>
+          <a class="nav-link" href="{% url 'public:article_list' %}">Articles</a>
           {% if user.is_authenticated %}
-            <a class="nav-link" href="{% url 'cms:article_list' %}">我的文章</a>
+            <a class="nav-link" href="{% url 'cms:article_list' %}">My Articles</a>
           {% endif %}
         </div>
         <div class="navbar-nav">
           {% if user.is_authenticated %}
-            <span class="navbar-text me-md-3 mb-2 mb-md-0">你好,{{ user.username }}</span>
+            <span class="navbar-text me-md-3 mb-2 mb-md-0">Hi, {{ user.username }}</span>
             <form method="post" action="{% url 'accounts:logout' %}" class="d-flex">
               {% csrf_token %}
-              <button type="submit" class="btn btn-outline-light btn-sm">登出</button>
+              <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
             </form>
           {% else %}
-            <a class="nav-link" href="{% url 'accounts:login' %}">登录</a>
-            <a class="nav-link" href="{% url 'accounts:register' %}">注册</a>
+            <a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a>
+            <a class="nav-link" href="{% url 'accounts:register' %}">Sign up</a>
           {% endif %}
         </div>
       </div>

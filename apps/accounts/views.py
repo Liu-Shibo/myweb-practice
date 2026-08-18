@@ -10,7 +10,7 @@ def register(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, "注册成功,请登录。")
+            messages.success(request, "Registration successful. Please sign in.")
             return redirect("accounts:login")
     else:
         form = RegisterForm()
