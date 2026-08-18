@@ -11,14 +11,14 @@ from .models import Article
 
 def _is_author_or_admin(user, article):
     """Writers may touch only their own articles; admins may touch all."""
-    return user == article.author or user.role == User.Role.ADMIN
+    return user == article.author or user.is_superuser or user.role == User.Role.ADMIN
 
 
 @login_required
 def cms_article_list(request):
     """Writers see their own articles; admins see everything."""
     articles = Article.objects.select_related("author")
-    is_admin = request.user.role == User.Role.ADMIN
+    is_admin = request.user.is_superuser or request.user.role == User.Role.ADMIN
     if not is_admin:
         articles = articles.filter(author=request.user)
     return render(

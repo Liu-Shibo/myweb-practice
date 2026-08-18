@@ -85,6 +85,15 @@ class CmsPermissionTests(TestCase):
         response = self.client.get(reverse("cms:article_update", args=[self.article.pk]))
         self.assertEqual(response.status_code, 200)
 
+    def test_superuser_with_writer_role_still_has_admin_access(self):
+        # createsuperuser leaves role=writer; a superuser must still be
+        # treated as an admin by the CMS permission checks.
+        root = User.objects.create_superuser(username="root", password="pw-root-123")
+        self.client.login(username="root", password="pw-root-123")
+        response = self.client.get(reverse("cms:article_update", args=[self.article.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(root.role, User.Role.WRITER)
+
     def test_create_sets_author_to_current_user(self):
         self.client.login(username="alice", password="pw-alice-123")
         self.client.post(
