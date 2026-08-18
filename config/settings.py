@@ -90,6 +90,10 @@ DATABASES = {
 # NOTE: must be set before the first migrate; do not change afterwards.
 AUTH_USER_MODEL = "accounts.User"
 
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "cms:article_list"
+LOGOUT_REDIRECT_URL = "public:article_list"
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

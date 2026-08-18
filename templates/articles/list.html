@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}最新文章{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">最新文章</h1>
+
+{% if articles %}
+  {% for article in articles %}
+  <article class="card mb-3 shadow-sm">
+    <div class="card-body">
+      <h2 class="h5 mb-1">
+        <a class="text-decoration-none" href="{% url 'public:article_detail' article.pk %}">{{ article.title }}</a>
+      </h2>
+      <p class="text-muted small mb-2">{{ article.author.username }} · {{ article.created_at|date:"Y-m-d H:i" }}</p>
+      <p class="card-text mb-0">{{ article.content|truncatechars:120 }}</p>
+    </div>
+  </article>
+  {% endfor %}
+{% else %}
+<p class="text-muted">暂无已发布的文章。</p>
+{% endif %}
+{% endblock %}
