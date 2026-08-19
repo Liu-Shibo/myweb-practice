@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}My Articles{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{% if is_admin %}All Articles{% else %}My Articles{% endif %}</h1>
+  <a class="btn btn-primary" href="{% url 'cms:article_create' %}">+ New Article</a>
+</div>
+
+{% if articles %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white shadow-sm">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Status</th>
+        <th>Author</th>
+        <th>Created</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for article in articles %}
+      <tr>
+        <td><a href="{% url 'cms:article_update' article.pk %}">{{ article.title }}</a></td>
+        <td>
+          {% if article.status == 'published' %}
+            <span class="badge bg-success">Published</span>
+          {% else %}
+            <span class="badge bg-secondary">Draft</span>
+          {% endif %}
+        </td>
+        <td>{{ article.author.username }}</td>
+        <td class="text-nowrap">{{ article.created_at|date:"Y-m-d H:i" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'cms:article_update' article.pk %}">Edit</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'cms:article_delete' article.pk %}">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">No articles yet. Click "+ New Article" to start writing.</p>
+{% endif %}
+{% endblock %}
