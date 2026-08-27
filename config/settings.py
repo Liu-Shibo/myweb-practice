@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.articles",
     "apps.public",
     "apps.analytics",
+    "apps.crawler",
 ]
 
 MIDDLEWARE = [

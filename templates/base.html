@@ -20,6 +20,7 @@
         <div class="navbar-nav me-auto">
           <a class="nav-link" href="{% url 'public:article_list' %}">Home</a>
           <a class="nav-link" href="{% url 'analytics:home' %}">Analytics</a>
+          <a class="nav-link" href="{% url 'crawler:home' %}">Crawler</a>
           {% if user.is_authenticated %}
             <a class="nav-link" href="{% url 'cms:article_list' %}">My Articles</a>
           {% endif %}
