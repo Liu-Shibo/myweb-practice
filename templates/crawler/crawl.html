@@ -13,8 +13,12 @@
           {% csrf_token %}
           <div class="mb-3">
             <label class="form-label" for="id_url">URL</label>
-            <input type="url" class="form-control" id="id_url" name="url" required
-                   placeholder="https://..." value="{{ form.url.value|default:'' }}">
+            <div class="input-group">
+              <input type="url" class="form-control" id="id_url" name="url" required
+                     placeholder="https://..." value="{{ form.url.value|default:'' }}">
+              <button class="btn btn-outline-secondary" type="button" id="clear-input"
+                      aria-label="Clear input" title="Clear">✕</button>
+            </div>
             {% if form.url.errors %}<div class="text-danger small mt-1">{{ form.url.errors.0 }}</div>{% endif %}
           </div>
           <button type="submit" class="btn btn-primary">Fetch Page Text</button>
@@ -56,4 +60,15 @@
     {% endif %}
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // One-click clear: empty the URL input and focus it for the next URL.
+  document.getElementById("clear-input").addEventListener("click", function () {
+    const input = document.getElementById("id_url");
+    input.value = "";
+    input.focus();
+  });
+</script>
 {% endblock %}

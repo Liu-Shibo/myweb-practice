@@ -20,6 +20,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
 MAX_DISPLAY_CHARS = 5000
+SESSION_KEY = "crawler_result"
 
 
 class CrawlError(Exception):
@@ -124,12 +125,36 @@ def _sanitize_stem(raw: str) -> str:
     return stem or "page"
 
 
+def _page_context(form, saved, error=None):
+    """Shared context builder: the form, an optional error, and the saved result."""
+    context = {"form": form}
+    if error:
+        context["error"] = error
+    if saved:
+        text = saved["text"]
+        context.update(
+            {
+                "page_title": saved["title"],
+                "page_url": saved["url"],
+                "page_text": text,
+                "display_text": text[:MAX_DISPLAY_CHARS],
+                "truncated": len(text) > MAX_DISPLAY_CHARS,
+                "display_limit": MAX_DISPLAY_CHARS,
+                "filename": saved["filename"],
+            }
+        )
+    return context
+
+
 def home(request):
-    """Crawler page: POST fetches the URL's text, GET shows the empty form."""
-    context = {"form": CrawlForm()}
+    """Crawler page: POST fetches a URL, GET shows the form.
+
+    The last successful result is kept in the session, so leaving the page
+    and coming back still shows it (until replaced by a new successful fetch).
+    """
+    saved = request.session.get(SESSION_KEY)
     if request.method == "POST":
         form = CrawlForm(request.POST)
-        context["form"] = form
         if form.is_valid():
             url = form.cleaned_data["url"]
             if not urlparse(url).scheme:
@@ -137,30 +162,32 @@ def home(request):
             try:
                 title, text, js_rendered = fetch_page(url)
             except CrawlError as exc:
-                context["error"] = str(exc)
-                return render(request, "crawler/crawl.html", context)
+                return render(
+                    request,
+                    "crawler/crawl.html",
+                    _page_context(form, saved, error=str(exc)),
+                )
             if not text:
                 if js_rendered:
-                    context["error"] = (
+                    error = (
                         "No text content found: this page appears to render its "
                         "content with JavaScript, which this crawler cannot run. "
                         "Try a page that serves plain HTML."
                     )
                 else:
-                    context["error"] = "No text content found on this page."
-                return render(request, "crawler/crawl.html", context)
-            context.update(
-                {
-                    "page_title": title or urlparse(url).hostname,
-                    "page_url": url,
-                    "page_text": text,
-                    "display_text": text[:MAX_DISPLAY_CHARS],
-                    "truncated": len(text) > MAX_DISPLAY_CHARS,
-                    "display_limit": MAX_DISPLAY_CHARS,
-                    "filename": _build_stem(title, urlparse(url).hostname),
-                }
-            )
-    return render(request, "crawler/crawl.html", context)
+                    error = "No text content found on this page."
+                return render(
+                    request, "crawler/crawl.html", _page_context(form, saved, error=error)
+                )
+            request.session[SESSION_KEY] = {
+                "url": url,
+                "title": title or urlparse(url).hostname,
+                "text": text,
+                "filename": _build_stem(title, urlparse(url).hostname),
+            }
+            return redirect("crawler:home")
+        return render(request, "crawler/crawl.html", _page_context(form, saved))
+    return render(request, "crawler/crawl.html", _page_context(CrawlForm(), saved))
 
 
 def download_txt(request):

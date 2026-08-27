@@ -2,7 +2,7 @@
 from unittest import mock
 
 import requests
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from .views import CrawlError, _extract_text, _is_private_hostname, fetch_page
@@ -128,11 +128,12 @@ class FetchPageTests(SimpleTestCase):
 
 
 @mock.patch("apps.crawler.views.fetch_page")
-class HomeViewTests(SimpleTestCase):
-    def test_get_renders_form(self, fetch):
+class HomeViewTests(TestCase):
+    def test_get_renders_form_with_clear_button(self, fetch):
         response = self.client.get(reverse("crawler:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'name="url"')
+        self.assertContains(response, 'id="clear-input"')
         fetch.assert_not_called()
 
     def test_invalid_url_shows_form_error(self, fetch):
@@ -146,9 +147,11 @@ class HomeViewTests(SimpleTestCase):
         self.assertContains(response, "Enter a valid URL.")
         fetch.assert_not_called()
 
-    def test_successful_post_renders_text_and_download_buttons(self, fetch):
+    def test_successful_post_redirects_and_renders_result(self, fetch):
         fetch.return_value = ("Title", "Hello crawled text.", False)
         response = self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
+        self.assertRedirects(response, reverse("crawler:home"), fetch_redirect_response=False)
+        response = self.client.get(reverse("crawler:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Hello crawled text.")
         self.assertContains(response, "Title")
@@ -156,6 +159,31 @@ class HomeViewTests(SimpleTestCase):
         self.assertContains(response, "Download as Word")
         self.assertContains(response, reverse("crawler:download_txt"))
         self.assertContains(response, reverse("crawler:download_docx"))
+
+    def test_result_persists_across_visits(self, fetch):
+        fetch.return_value = ("Title", "Persisted text.", False)
+        self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
+        for _ in range(2):  # leave the page and come back
+            response = self.client.get(reverse("crawler:home"))
+            self.assertContains(response, "Persisted text.")
+
+    def test_new_fetch_replaces_persisted_result(self, fetch):
+        fetch.return_value = ("Old", "Old content.", False)
+        self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
+        fetch.return_value = ("New", "New content.", False)
+        self.client.post(reverse("crawler:home"), {"url": "http://1.1.1.1/"})
+        response = self.client.get(reverse("crawler:home"))
+        self.assertContains(response, "New content.")
+        self.assertNotContains(response, "Old content.")
+
+    def test_fetch_error_keeps_previous_result(self, fetch):
+        fetch.return_value = ("Old", "Old content.", False)
+        self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
+        fetch.side_effect = CrawlError("Could not reach the site. Check the URL and try again.")
+        response = self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Could not reach the site.")
+        self.assertContains(response, "Old content.")
 
     def test_fetch_error_renders_friendly_message(self, fetch):
         fetch.side_effect = CrawlError("Could not reach the site. Check the URL and try again.")
