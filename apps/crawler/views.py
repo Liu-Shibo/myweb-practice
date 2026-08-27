@@ -64,24 +64,31 @@ def _decode_html(response: requests.Response) -> str:
 
 
 def _extract_text(html: str):
-    """Return (title, body) with boilerplate (scripts, styles, nav...) removed."""
+    """Return (title, body, js_rendered) with boilerplate removed.
+
+    js_rendered is a heuristic: no readable body text but the page does ship
+    scripts — typical of client-side rendered pages.
+    """
     soup = BeautifulSoup(html, "html.parser")
     title = soup.title.string.strip() if soup.title and soup.title.string else ""
-    for tag in soup(
+    root = soup.body or soup  # fall back to the whole document for fragments
+    has_script = root.find("script") is not None
+    for tag in root(
         [
             "script", "style", "noscript", "nav", "footer", "header",
             "aside", "form", "iframe", "svg",
         ]
     ):
         tag.decompose()
-    body = soup.get_text(" ")
+    body = root.get_text(" ")
     body = re.sub(r"[ \t\r\f\v]+", " ", body)
     body = re.sub(r"\n\s*\n+", "\n\n", body)
-    return title, body.strip()
+    body = body.strip()
+    return title, body, bool(has_script and not body)
 
 
 def fetch_page(url: str):
-    """Fetch url and return (title, text). Raises CrawlError on failure."""
+    """Fetch url and return (title, text, js_rendered). Raises CrawlError on failure."""
     host = urlparse(url).hostname
     if not host or _is_private_hostname(host):
         raise CrawlError("Fetching private or local addresses is not allowed.")
@@ -128,12 +135,19 @@ def home(request):
             if not urlparse(url).scheme:
                 url = f"http://{url}"  # URLField assumes http when no scheme is typed
             try:
-                title, text = fetch_page(url)
+                title, text, js_rendered = fetch_page(url)
             except CrawlError as exc:
                 context["error"] = str(exc)
                 return render(request, "crawler/crawl.html", context)
             if not text:
-                context["error"] = "No text content found on this page."
+                if js_rendered:
+                    context["error"] = (
+                        "No text content found: this page appears to render its "
+                        "content with JavaScript, which this crawler cannot run. "
+                        "Try a page that serves plain HTML."
+                    )
+                else:
+                    context["error"] = "No text content found on this page."
                 return render(request, "crawler/crawl.html", context)
             context.update(
                 {

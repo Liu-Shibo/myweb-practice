@@ -34,13 +34,21 @@ class ExtractTextTests(SimpleTestCase):
             "<body><nav>menu</nav><h1>Head</h1><p>Body text.</p>"
             "<footer>foot</footer></body></html>"
         )
-        title, text = _extract_text(html)
+        title, text, js_rendered = _extract_text(html)
         self.assertEqual(title, "Hello")
         self.assertIn("Head", text)
         self.assertIn("Body text.", text)
         self.assertNotIn("var x", text)
         self.assertNotIn("menu", text)
         self.assertNotIn("foot", text)
+        self.assertFalse(js_rendered)
+
+    def test_js_only_page_is_flagged(self):
+        html = "<html><head><title>S</title></head><body><div id='app'></div><script>var s='hello';</script></body></html>"
+        title, text, js_rendered = _extract_text(html)
+        self.assertEqual(title, "S")
+        self.assertEqual(text, "")
+        self.assertTrue(js_rendered)
 
 
 class FakeResponse:
@@ -67,20 +75,21 @@ class FetchPageTests(SimpleTestCase):
         get.return_value = FakeResponse(
             content=b"<html><title>T</title><body><p>Hello world.</p></body></html>"
         )
-        title, text = fetch_page("http://8.8.8.8/")
+        title, text, js_rendered = fetch_page("http://8.8.8.8/")
         self.assertEqual(title, "T")
         self.assertIn("Hello world.", text)
+        self.assertFalse(js_rendered)
 
     def test_gbk_page_decodes_correctly(self, get):
         html = "<html><body><p>中文内容测试</p></body></html>".encode("gbk")
         get.return_value = FakeResponse(content=html, encoding="gbk")
-        _, text = fetch_page("http://8.8.8.8/")
+        _, text, _ = fetch_page("http://8.8.8.8/")
         self.assertIn("中文内容测试", text)
 
     def test_encoding_detection_without_header(self, get):
         html = "<html><body><p>中文内容测试</p></body></html>".encode("utf-8")
         get.return_value = FakeResponse(content=html, encoding="iso-8859-1")
-        _, text = fetch_page("http://8.8.8.8/")
+        _, text, _ = fetch_page("http://8.8.8.8/")
         self.assertIn("中文内容测试", text)
 
     def test_timeout_is_friendly(self, get):
@@ -138,7 +147,7 @@ class HomeViewTests(SimpleTestCase):
         fetch.assert_not_called()
 
     def test_successful_post_renders_text_and_download_buttons(self, fetch):
-        fetch.return_value = ("Title", "Hello crawled text.")
+        fetch.return_value = ("Title", "Hello crawled text.", False)
         response = self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Hello crawled text.")
@@ -155,9 +164,14 @@ class HomeViewTests(SimpleTestCase):
         self.assertContains(response, "Could not reach the site.")
 
     def test_empty_text_shows_error(self, fetch):
-        fetch.return_value = ("", "")
+        fetch.return_value = ("", "", False)
         response = self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
         self.assertContains(response, "No text content found on this page.")
+
+    def test_js_rendered_page_shows_specific_error(self, fetch):
+        fetch.return_value = ("", "", True)
+        response = self.client.post(reverse("crawler:home"), {"url": "http://8.8.8.8/"})
+        self.assertContains(response, "JavaScript")
 
 
 class DownloadViewTests(SimpleTestCase):
