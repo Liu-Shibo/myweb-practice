@@ -8,6 +8,7 @@ urlpatterns = [
     path("accounts/", include("apps.accounts.urls")),
     path("cms/", include("apps.articles.urls")),
     path("analytics/", include("apps.analytics.urls")),
+    path("crawler/", include("apps.crawler.urls")),
     # Home page is the published-article feed; keep /articles/ working
     # by redirecting old URLs to the new locations.
     path("articles/", RedirectView.as_view(pattern_name="public:article_list")),
